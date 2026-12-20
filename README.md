@@ -1,98 +1,221 @@
-# Subtítulos en vivo
+# Live Subtitles Translator (Android)
 
-App para Android que escucha el audio de otras apps (TikTok, Instagram, YouTube…) y muestra
-subtítulos traducidos al español en una ventanita flotante. Todo se procesa en el propio móvil
-(Whisper para la voz y ML Kit para la traducción): sin límite de uso y sin enviar audio a ningún servidor.
+![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
+![Whisper](https://img.shields.io/badge/Whisper-Speech--to--Text-412991)
+![ML Kit](https://img.shields.io/badge/ML%20Kit-Translation-4285F4?logo=google&logoColor=white)
+![On-device](https://img.shields.io/badge/Processing-On--device-success)
 
-> Estado: **v0.2**. Captura el audio, lo transcribe con Whisper, lo traduce y lo muestra.
-> La v0.1 ya se probó en un Xiaomi 15 (la captura de audio funciona en YouTube).
+---
 
-## Cómo está organizado
+## 🚀 Project Overview
 
-| Archivo | Qué hace |
-|---|---|
-| `MainActivity.kt` | Pantalla inicial: idioma, calidad del modelo, permisos y descarga del modelo |
-| `CaptureService.kt` | Servicio que captura el audio del sistema y mueve todo el flujo |
-| `AudioSegmenter.kt` | Corta el audio en frases usando los silencios |
-| `WhisperTranscriber.kt` | Voz a texto con Whisper (librería sherpa-onnx) |
-| `ModelManager.kt` | Descarga los modelos de Whisper la primera vez |
-| `SubtitleTranslator.kt` | Traducción sin conexión con ML Kit |
-| `SubtitleOverlay.kt` | Ventanita flotante con el subtítulo (se arrastra con el dedo) |
+**Live Subtitles Translator** is an Android app that listens to the audio playing on the phone
+(TikTok, Instagram, YouTube…) and shows translated subtitles in a small floating window on top of
+any other app.
 
-## Cómo probarla
+Speech recognition (Whisper) and translation (ML Kit) run **on the device**: there are no usage
+limits and no audio is sent to any server.
 
-1. Instala [Android Studio](https://developer.android.com/studio) (gratis).
-2. **Descarga la librería de voz** (no está en el repositorio por su tamaño):
-   - Ve a <https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4>
-   - En *Assets* descarga **`sherpa-onnx-2.0.4.aar`**
-   - Guárdalo en la carpeta **`app/libs/`** de este proyecto
-   - Si esa versión no existe, usa la última de <https://github.com/k2-fsa/sherpa-onnx/releases>
-     y cambia el nombre del archivo en `app/build.gradle.kts` (línea `implementation(files(...))`)
-3. En Android Studio: `File > Open` y elige esta carpeta. Espera a que termine la sincronización de Gradle.
-4. Activa en el móvil el modo desarrollador y la *Depuración USB*, conéctalo por cable y pulsa ▶ **Run**.
-5. Abre la app, elige el idioma del vídeo y la calidad, y pulsa **Iniciar subtítulos**.
-   Concede los permisos (mostrar sobre otras apps, audio y captura). Si hace falta, vuelve a pulsar
-   Iniciar tras cada permiso.
-6. La primera vez descarga el modelo de voz (usa wifi) y, al empezar, el modelo de traducción del idioma.
-   Después ya funciona sin conexión.
-7. Abre TikTok, Instagram o YouTube y reproduce un vídeo con voz.
+> Status: **v0.3.0, work in progress.** Audio capture has been tested on a Xiaomi 15.
+> Recognition quality for Thai is still being evaluated.
 
-### Idiomas mezclados
+---
 
-Elige el idioma **principal** y marca los otros que también puedan oírse. Whisper detecta el idioma
-de cada frase solo entre esos candidatos y cada frase se traduce con el modelo de su idioma.
-Con un solo idioma marcado no detecta nada y es lo más preciso. Debajo de cada subtítulo
-se ve, en pequeño, `[idioma detectado] texto original` para poder comprobar los fallos.
+## 🎯 Objectives
 
-La restricción a idiomas candidatos usa una opción reciente de sherpa-onnx. Si tu `.aar` no la trae,
-Whisper detectará entre todos los idiomas y se confundirá más: usa la release más nueva.
+- Translate the audio of videos and live streams into Spanish in real time, as small subtitles.
+- Work without usage limits and, after the first setup, without an internet connection.
+- Prioritise Thai → Spanish and English → Spanish, then Chinese, Korean and Japanese.
+- Keep user audio private by processing everything locally.
 
-### Calidad del modelo
+---
 
-| Opción | Cuándo usarla |
-|---|---|
-| Rápido (tiny) | Pruebas rápidas; precisión baja |
-| Equilibrado (base) | Inglés con voces claras |
-| Preciso (small) | Tailandés, chino, coreano, japonés; es el más lento y el que más pesa |
+## 🏗️ System Architecture
 
-Si los subtítulos tardan más de 3 o 4 segundos, prueba con un modelo más pequeño.
-
-En HyperOS puede que tengas que permitir "Mostrar ventanas emergentes mientras se ejecuta
-en segundo plano" y poner el ahorro de batería de la app en "Sin restricciones".
-
-## Hoja de ruta
-
-- [x] 1. Captura de audio y subtítulo flotante
-- [x] 2. Whisper en el móvil + traducción (en pruebas)
-- [ ] 3. Afinar tailandés → español (la traducción pasa por inglés, puede perder matices)
-- [ ] 4. Tamaño y color del subtítulo, más idiomas
-- [ ] 5. Colores distintos según quién habla (detección de voces)
-- [ ] 6. APK firmado en GitHub Releases
-- [ ] 7. Versión de ordenador (Python)
-
-## Privacidad y seguridad
-
-- El audio se procesa en el móvil y no se envía a ningún sitio.
-- `INTERNET` solo se usa para descargar, una vez, los modelos de Whisper (desde Hugging Face, por HTTPS)
-  y los de traducción (desde Google, vía ML Kit).
-- Permisos: captura de audio, mostrar sobre otras apps y notificación del servicio.
-- Respeta los términos de cada plataforma y los derechos de autor del contenido.
-
-## Licencias de terceros
-
-- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx): Apache-2.0
-- Modelos Whisper de OpenAI (convertidos por sherpa-onnx): MIT
-- ML Kit Translation: términos de Google ML Kit
-
-## Subirlo a GitHub
-
-```bash
-git init
-git add .
-git commit -m "Subtítulos en vivo v0.2"
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/subtitulos-en-vivo.git
-git push -u origin main
+```
+Audio of other apps (AudioPlaybackCapture)
+        │
+        ▼
+Voice segmentation (silence detection)
+        │
+        ▼
+Whisper via sherpa-onnx (speech → text, language detection)
+        │
+        ▼
+ML Kit Translation (text → Spanish)
+        │
+        ▼
+Floating subtitle overlay
 ```
 
-El archivo `.aar` está en `.gitignore` a propósito: cada persona que clone el proyecto lo descarga del paso 2.
+---
+
+## 🧠 Features
+
+- Captures the audio of other apps through Android's playback capture.
+- Floating subtitle window that can be dragged and disappears when nobody is speaking.
+- Main language plus optional extra languages. The language of each sentence is detected only among the languages selected.
+- Three Whisper sizes (tiny, base, small) to balance speed and accuracy.
+- Debug line under each subtitle with the detected language and the original text.
+- Models are downloaded once and then work offline.
+
+---
+
+## 🛠️ Main Technologies
+
+- Kotlin and Android SDK (minSdk 29)
+- MediaProjection and AudioPlaybackCapture
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) running Whisper models (ONNX, int8)
+- Google ML Kit on-device Translation
+- Kotlin coroutines
+
+---
+
+## 📂 Project Structure
+
+```
+live-subtitles-translator/
+├── app/
+│   ├── libs/                      # sherpa-onnx .aar goes here (not versioned)
+│   ├── build.gradle.kts
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── res/values/
+│       └── java/app/subtitulos/live/
+│           ├── MainActivity.kt
+│           ├── CaptureService.kt
+│           ├── AudioSegmenter.kt
+│           ├── Transcriber.kt
+│           ├── WhisperTranscriber.kt
+│           ├── ModelManager.kt
+│           ├── SubtitleTranslator.kt
+│           └── SubtitleOverlay.kt
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradle.properties
+├── LICENSE
+└── README.md
+```
+
+---
+
+## ⚙️ Installation
+
+1. Install [Android Studio](https://developer.android.com/studio).
+2. Clone this repository.
+3. Download the speech library `sherpa-onnx-2.0.4.aar` from the
+   [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4)
+   (section *Assets*) and place it in `app/libs/`.
+   If that version does not exist, use the latest release and update the file name in
+   `app/build.gradle.kts` (`implementation(files(...))`).
+4. Open the project in Android Studio with `File > Open` and wait for the Gradle sync.
+5. Enable *Developer options* and *USB debugging* on the phone and connect it by cable.
+
+---
+
+## ▶️ How to run
+
+1. Press **Run** in Android Studio with the phone connected.
+2. In the app, choose the main language of the video, extra languages if any, and the model quality.
+3. Press **Start subtitles** and grant the permissions: display over other apps, audio and screen/audio capture.
+4. On the first run the Whisper model is downloaded (use Wi-Fi) and the translation models are prepared.
+5. Open TikTok, Instagram or YouTube and play a video with speech.
+
+On HyperOS/MIUI you may also need to allow pop-up windows while running in the background and set
+battery usage for the app to *No restrictions*.
+
+---
+
+## 🧭 System Modules
+
+| File | Purpose |
+|---|---|
+| `MainActivity.kt` | Main screen: languages, model quality, permissions and model download |
+| `CaptureService.kt` | Foreground service that captures system audio and drives the pipeline |
+| `AudioSegmenter.kt` | Splits audio into sentences using silences |
+| `WhisperTranscriber.kt` | Speech-to-text with Whisper through sherpa-onnx |
+| `ModelManager.kt` | Downloads the Whisper models on first use |
+| `SubtitleTranslator.kt` | On-device translation with ML Kit, one translator per detected language |
+| `SubtitleOverlay.kt` | Floating subtitle window |
+
+---
+
+## 🧠 How It Works
+
+1. The service records the audio played by other apps at 16 kHz mono.
+2. A simple energy-based detector groups the audio into sentences (silence of 0.6 s or maximum 8 s).
+3. Whisper transcribes each sentence. With several candidate languages it detects the language of the sentence among them.
+4. ML Kit translates the text to Spanish using the model of the detected language.
+5. The subtitle appears in the overlay and disappears after a few seconds without speech.
+
+If the model falls behind, sentences are dropped so that subtitles do not accumulate delay.
+
+---
+
+## 📊 Models and Downloads
+
+| Model | Source | Use |
+|---|---|---|
+| Whisper tiny / base / small (int8) | Hugging Face, `csukuangfj/sherpa-onnx-whisper-*` | Speech recognition |
+| ML Kit translation models | Google ML Kit | Translation to Spanish |
+
+Models are stored in the private storage of the app and downloaded only once.
+
+---
+
+## 📌 Notes
+
+- Whisper small has limited accuracy in Thai, especially with music, background noise or several people talking.
+- Thai, Chinese, Korean and Japanese are translated to Spanish through English by ML Kit, so some nuance can be lost.
+- Some apps or videos may block audio capture.
+- Whisper can invent sentences during silence or music. The most typical ones are filtered.
+- iPhone does not allow capturing the audio of other apps, so only Android is supported.
+
+---
+
+## 🔧 Configuration
+
+| Setting | Where |
+|---|---|
+| Voice detection threshold, silence length, maximum sentence length | `AudioSegmenter.kt` |
+| Seconds before the subtitle disappears, maximum pending sentences | `CaptureService.kt` |
+| Whisper sizes and download source | `ModelManager.kt` |
+| Subtitle size, colour and position | `SubtitleOverlay.kt` |
+
+---
+
+## 📌 Future Improvements
+
+- [ ] Improve Thai → Spanish accuracy (larger models, better sentence cutting)
+- [ ] Subtitle size and colour options
+- [ ] Different colours depending on who is speaking (speaker detection)
+- [ ] Signed APK published in GitHub Releases
+- [ ] Desktop version in Python
+
+---
+
+## 🔒 Privacy
+
+- Audio is processed on the device and never sent anywhere.
+- The `INTERNET` permission is used only to download models the first time.
+- Permissions: audio capture, display over other apps and the service notification.
+- Respect the terms of each platform and the copyright of the content you watch.
+
+---
+
+## 📄 License
+
+This project is released under the MIT License (see [LICENSE](LICENSE)).
+
+Third-party components:
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx): Apache-2.0
+- OpenAI Whisper models (converted by sherpa-onnx): MIT
+- ML Kit Translation: Google ML Kit terms
+
+---
+
+## 👤 Author
+
+Marta Paras Gutierrez
+[GitHub](https://github.com/Marta-Paras-Gutierrez)
