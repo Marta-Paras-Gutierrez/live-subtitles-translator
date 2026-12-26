@@ -70,8 +70,7 @@ class WhisperTranscriber(
             }
         }
 
-    /** Espera a que acabe el reconocimiento en curso y libera el modelo. */
-    suspend fun release() = mutex.withLock { recognizer.release() }
+    override suspend fun release() = mutex.withLock { recognizer.release() }
 
     /** Whisper a veces "inventa" frases en silencios o música; descarta las más típicas. */
     private fun isNoise(text: String): Boolean {

@@ -9,15 +9,34 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.coroutines.coroutineContext
 
-/** Tamaños de Whisper disponibles. Más grande = más preciso, pero más lento y más pesado. */
-enum class WhisperSize(val id: String, val label: String) {
-    TINY("tiny", "Rápido (tiny)"),
-    BASE("base", "Equilibrado (base)"),
-    SMALL("small", "Preciso (small, recomendado para tailandés)"),
+/**
+ * Modelos de voz disponibles.
+ * - Whisper (tiny/base/small): sirve para muchos idiomas, pero en el móvil es lento.
+ * - THAI_ZIPFORMER: modelo hecho solo para tailandés. Es mucho más rápido y ligero que Whisper.
+ *   Si [fixedLanguage] no es null, la app usa siempre ese idioma.
+ */
+enum class WhisperSize(
+    val id: String,
+    val label: String,
+    val repo: String,
+    val fixedLanguage: String? = null,
+) {
+    THAI_ZIPFORMER(
+        "zipformer-thai", "Solo tailandés, rápido (recomendado para tailandés)",
+        "sherpa-onnx-zipformer-thai-2024-06-20", fixedLanguage = "th",
+    ),
+    TINY("tiny", "Whisper rápido (tiny)", "sherpa-onnx-whisper-tiny"),
+    BASE("base", "Whisper equilibrado (base)", "sherpa-onnx-whisper-base"),
+    SMALL("small", "Whisper preciso (small, lento)", "sherpa-onnx-whisper-small"),
 }
 
-class ModelFiles(val encoder: File, val decoder: File, val tokens: File) {
-    fun allExist() = listOf(encoder, decoder, tokens).all { it.isFile && it.length() > 0 }
+class ModelFiles(
+    val encoder: File,
+    val decoder: File,
+    val tokens: File,
+    val joiner: File? = null, // solo los modelos transducer (Zipformer) lo usan
+) {
+    fun allExist() = listOfNotNull(encoder, decoder, tokens, joiner).all { it.isFile && it.length() > 0 }
 }
 
 /**
@@ -31,6 +50,15 @@ class ModelManager(context: Context) {
 
     fun files(size: WhisperSize): ModelFiles {
         val dir = File(root, "whisper-${size.id}")
+        if (size == WhisperSize.THAI_ZIPFORMER) {
+            // Nombres de archivo del modelo sherpa-onnx-zipformer-thai-2024-06-20 (versiones int8)
+            return ModelFiles(
+                encoder = File(dir, "encoder-epoch-12-avg-5.int8.onnx"),
+                decoder = File(dir, "decoder-epoch-12-avg-5.onnx"),
+                joiner = File(dir, "joiner-epoch-12-avg-5.int8.onnx"),
+                tokens = File(dir, "tokens.txt"),
+            )
+        }
         return ModelFiles(
             encoder = File(dir, "${size.id}-encoder.int8.onnx"),
             decoder = File(dir, "${size.id}-decoder.int8.onnx"),
@@ -44,11 +72,11 @@ class ModelManager(context: Context) {
     suspend fun download(size: WhisperSize, onProgress: (String) -> Unit) = withContext(Dispatchers.IO) {
         val target = files(size)
         target.encoder.parentFile?.mkdirs()
-        val list = listOf(target.tokens, target.encoder, target.decoder)
+        val list = listOfNotNull(target.tokens, target.encoder, target.decoder, target.joiner)
 
         list.forEachIndexed { index, file ->
             if (file.isFile && file.length() > 0) return@forEachIndexed
-            val url = URL("$BASE_URL/sherpa-onnx-whisper-${size.id}/resolve/main/${file.name}")
+            val url = URL("$BASE_URL/${size.repo}/resolve/main/${file.name}")
             downloadFile(url, file) { percent ->
                 onProgress("Descargando ${index + 1}/${list.size}: $percent%")
             }

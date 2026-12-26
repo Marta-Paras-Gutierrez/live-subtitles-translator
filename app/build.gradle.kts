@@ -11,8 +11,8 @@ android {
         applicationId = "app.subtitulos.live"
         minSdk = 29 // AudioPlaybackCapture necesita Android 10 o superior
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
 
         // Solo móviles de 64 bits (todos los actuales). Reduce mucho el tamaño del APK.
         ndk {

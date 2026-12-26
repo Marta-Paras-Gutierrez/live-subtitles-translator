@@ -17,7 +17,7 @@ any other app.
 Speech recognition (Whisper) and translation (ML Kit) run **on the device**: there are no usage
 limits and no audio is sent to any server.
 
-> Status: **v0.3.0, work in progress.** Audio capture has been tested on a Xiaomi 15.
+> Status: **v0.4.0, work in progress.** Audio capture has been tested on a Xiaomi 15.
 > Recognition quality for Thai is still being evaluated.
 
 ---
@@ -157,7 +157,8 @@ If the model falls behind, sentences are dropped so that subtitles do not accumu
 
 | Model | Source | Use |
 |---|---|---|
-| Whisper tiny / base / small (int8) | Hugging Face, `csukuangfj/sherpa-onnx-whisper-*` | Speech recognition |
+| Thai Zipformer (GigaSpeech2, int8) | Hugging Face, `csukuangfj/sherpa-onnx-zipformer-thai-2024-06-20` | Fast Thai-only speech recognition |
+| Whisper tiny / base / small (int8) | Hugging Face, `csukuangfj/sherpa-onnx-whisper-*` | Multilingual speech recognition |
 | ML Kit translation models | Google ML Kit | Translation to Spanish |
 
 Models are stored in the private storage of the app and downloaded only once.
@@ -166,6 +167,9 @@ Models are stored in the private storage of the app and downloaded only once.
 
 ## 📌 Notes
 
+- For Thai, the **Thai-only Zipformer** model is the default: it is much faster than Whisper on a phone
+  (Whisper always processes 30 s of audio per sentence) but it cannot detect other languages.
+  Use Whisper if the video mixes several languages.
 - Whisper small has limited accuracy in Thai, especially with music, background noise or several people talking.
 - Thai, Chinese, Korean and Japanese are translated to Spanish through English by ML Kit, so some nuance can be lost.
 - Some apps or videos may block audio capture.

@@ -10,4 +10,7 @@ data class Transcription(val text: String, val language: String)
 interface Transcriber {
     /** Devuelve el texto reconocido o null si no hay nada. */
     suspend fun transcribe(pcm: ShortArray): Transcription?
+
+    /** Espera a que acabe el reconocimiento en curso y libera el modelo. */
+    suspend fun release()
 }

@@ -46,10 +46,11 @@ class CaptureService : Service() {
     @Volatile private var running = false
 
     private lateinit var overlay: SubtitleOverlay
-    @Volatile private var transcriber: WhisperTranscriber? = null
+    @Volatile private var transcriber: Transcriber? = null
     private var translator: TranslatorHub? = null
     private var sourceLanguage: String = TranslateLanguage.ENGLISH
     private var candidates: List<String> = listOf(TranslateLanguage.ENGLISH)
+    private var selectedSize: WhisperSize = WhisperSize.SMALL
     private val pending = AtomicInteger(0)
 
     private val clearSubtitle = Runnable { if (::overlay.isInitialized) overlay.setText("") }
@@ -75,6 +76,12 @@ class CaptureService : Service() {
         candidates = (listOf(sourceLanguage) + others).distinct()
         val size = WhisperSize.values().firstOrNull { it.id == intent.getStringExtra(EXTRA_MODEL_SIZE) }
             ?: WhisperSize.SMALL
+        // Los modelos de un solo idioma (tailandés) ignoran el resto de idiomas marcados
+        size.fixedLanguage?.let { fixed ->
+            sourceLanguage = fixed
+            candidates = listOf(fixed)
+        }
+        selectedSize = size
 
         startAsForeground()
 
@@ -143,10 +150,14 @@ class CaptureService : Service() {
                     postText("Falta el modelo de voz. Descárgalo desde la pantalla principal.")
                     return@launch
                 }
-                transcriber = WhisperTranscriber(files, candidates)
+                transcriber = if (selectedSize == WhisperSize.THAI_ZIPFORMER) {
+                    ThaiZipformerTranscriber(files)
+                } else {
+                    WhisperTranscriber(files, candidates)
+                }
                 postText("Listo. Reproduce un vídeo.", autoClear = true)
             } catch (e: Throwable) {
-                postText("No se pudo cargar Whisper: ${e.message}")
+                postText("No se pudo cargar el modelo de voz: ${e.message}")
             }
         }
     }

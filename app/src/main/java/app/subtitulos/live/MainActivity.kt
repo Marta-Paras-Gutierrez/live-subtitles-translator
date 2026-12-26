@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
                 android.R.layout.simple_spinner_dropdown_item,
                 sizes.map { it.label }
             )
-            setSelection(sizes.indexOf(WhisperSize.SMALL))
+            setSelection(sizes.indexOf(WhisperSize.THAI_ZIPFORMER))
         }
         layout.addView(sizeSpinner)
 
