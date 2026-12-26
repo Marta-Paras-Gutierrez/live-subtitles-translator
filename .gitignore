@@ -1,16 +1,17 @@
-*.iml
+# Gradle y resultados de compilación (se generan solos, no se suben)
 .gradle/
-/local.properties
-/.idea/
-.DS_Store
-/build/
-/captures/
-.externalNativeBuild/
-.cxx/
+build/
+.kotlin/
+
+# Android Studio y configuración de tu equipo
+.idea/
+*.iml
+local.properties
+
+# APK y claves de firma: los APK van en GitHub Releases y las claves nunca se suben
 *.apk
 *.aab
 *.keystore
 *.jks
 
-
-app/build/
+# La librería app/libs/sherpa-onnx-*.aar se ignora en app/libs/.gitignore
