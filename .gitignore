@@ -11,3 +11,6 @@
 *.aab
 *.keystore
 *.jks
+
+
+app/build/
