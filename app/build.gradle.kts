@@ -11,8 +11,8 @@ android {
         applicationId = "app.subtitulos.live"
         minSdk = 29 // AudioPlaybackCapture necesita Android 10 o superior
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.4.0"
+        versionCode = 6
+        versionName = "0.4.1"
 
         // Solo móviles de 64 bits (todos los actuales). Reduce mucho el tamaño del APK.
         ndk {
@@ -42,6 +42,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
+
+    // Para descomprimir el modelo de tailandés (.tar.bz2) al descargarlo
+    implementation("org.apache.commons:commons-compress:1.26.2")
 
     // Traducción en el propio móvil (los modelos se descargan una vez y luego funciona sin conexión)
     implementation("com.google.mlkit:translate:17.0.3")

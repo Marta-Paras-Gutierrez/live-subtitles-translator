@@ -17,7 +17,7 @@ any other app.
 Speech recognition (Whisper) and translation (ML Kit) run **on the device**: there are no usage
 limits and no audio is sent to any server.
 
-> Status: **v0.4.0, work in progress.** Audio capture has been tested on a Xiaomi 15.
+> Status: **v0.4.1, work in progress.** Audio capture has been tested on a Xiaomi 15.
 > Recognition quality for Thai is still being evaluated.
 
 ---
@@ -157,7 +157,7 @@ If the model falls behind, sentences are dropped so that subtitles do not accumu
 
 | Model | Source | Use |
 |---|---|---|
-| Thai Zipformer (GigaSpeech2, int8) | Hugging Face, `csukuangfj/sherpa-onnx-zipformer-thai-2024-06-20` | Fast Thai-only speech recognition |
+| Thai Zipformer (GigaSpeech2, int8) | [sherpa-onnx release `asr-models`](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) (`sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2`) | Fast Thai-only speech recognition |
 | Whisper tiny / base / small (int8) | Hugging Face, `csukuangfj/sherpa-onnx-whisper-*` | Multilingual speech recognition |
 | ML Kit translation models | Google ML Kit | Translation to Spanish |
 
